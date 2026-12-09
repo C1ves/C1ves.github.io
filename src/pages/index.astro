@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostItem from '../components/PostItem.astro';
+import { SITE } from '../config/site';
+import { getPublishedPosts } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+const latestPost = posts[0];
+---
+
+<BaseLayout>
+  <section class="home-hero">
+    <div class="container home-hero-inner">
+      <h1 class="hero-wordmark">{SITE.title}</h1>
+      <p class="hero-headline">{SITE.tagline}</p>
+
+      <div class="hero-actions">
+        {latestPost && (
+          <a href={`/posts/${latestPost.id}/`} class="pill-btn pill-btn-lg pill-btn-primary">
+            开始阅读
+          </a>
+        )}
+        <a href="/archives/" class="pill-btn pill-btn-lg pill-btn-secondary">
+          浏览归档
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="posts" class="page-sheet">
+    <div class="container">
+      <div class="section-bar">
+        <h2 class="section-heading">文章</h2>
+        <a href="/archives/" class="link-subtle">全部 →</a>
+      </div>
+
+      <div class="post-grid">
+        {posts.map((post, index) => (
+          <PostItem post={post} featured={index === 0} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

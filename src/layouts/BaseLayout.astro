@@ -1,0 +1,246 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import SearchModal from '../components/SearchModal.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  showProgress?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  showProgress = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.titleSuffix;
+const currentPath = Astro.url.pathname;
+
+function isActiveNav(href: string): boolean {
+  if (href === '/') {
+    return currentPath === '/' || currentPath.startsWith('/posts/');
+  }
+  return currentPath.startsWith(href);
+}
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch {}
+    </script>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.titleSuffix} href="/rss.xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳转到正文</a>
+    {showProgress && <div id="reading-progress" aria-hidden="true"></div>}
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-brand" aria-label={`${SITE.title} 首页`}>
+          <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="6" y="6" width="22" height="22" rx="7" fill="currentColor"></rect>
+            <rect x="36" y="6" width="22" height="22" rx="7" fill="currentColor"></rect>
+            <rect x="6" y="36" width="22" height="22" rx="7" fill="currentColor"></rect>
+            <rect x="36" y="36" width="22" height="22" rx="7" fill="currentColor"></rect>
+            <rect x="20" y="20" width="24" height="24" rx="5" fill="currentColor"></rect>
+            <circle cx="32" cy="32" r="7" fill="var(--bg-body)"></circle>
+          </svg>
+          <span>{SITE.title}</span>
+        </a>
+
+        <nav class="site-nav" aria-label="主导航">
+          {SITE.nav.map((item) => (
+            <a
+              href={item.href}
+              class="nav-link"
+              aria-current={isActiveNav(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="open-search-btn"
+            aria-label="搜索"
+            title="搜索 (Ctrl+K)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle-btn"
+            title="切换主题"
+          >
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+              <span class="sr-only">切换到深色模式</span>
+            </span>
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path>
+                <path d="M12 20v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path>
+                <path d="m17.66 17.66 1.41 1.41"></path>
+                <path d="M2 12h2"></path>
+                <path d="M20 12h2"></path>
+                <path d="m6.34 17.66-1.41 1.41"></path>
+                <path d="m19.07 4.93-1.41 1.41"></path>
+              </svg>
+              <span class="sr-only">切换到浅色模式</span>
+            </span>
+          </button>
+
+          <a
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pill-btn pill-btn-primary header-cta"
+          >
+            GitHub
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="导航菜单"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" x2="20" y1="6" y2="6"></line>
+              <line x1="4" x2="20" y1="12" y2="12"></line>
+              <line x1="4" x2="20" y1="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" aria-label="移动端导航">
+        <div class="mobile-nav-inner">
+          {SITE.nav.map((item) => (
+            <a
+              href={item.href}
+              class="nav-link"
+              aria-current={isActiveNav(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© {new Date().getFullYear()} {SITE.author}</span>
+        <div class="footer-links">
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
+      </div>
+    </footer>
+
+    <SearchModal />
+
+    <script>
+      const metaScheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      const toggleBtn = document.getElementById('theme-toggle-btn');
+      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getSystemScheme(): 'light' | 'dark' {
+        return systemDarkQuery.matches ? 'dark' : 'light';
+      }
+
+      function getStoredScheme(): 'light' | 'dark' | null {
+        try {
+          const v = localStorage.getItem('color-scheme');
+          return v === 'light' || v === 'dark' ? v : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function applySchemeToMeta(scheme: 'light' | 'dark' | null) {
+        if (metaScheme) {
+          metaScheme.content = scheme ?? 'light dark';
+        }
+      }
+
+      toggleBtn?.addEventListener('click', () => {
+        const currentStored = getStoredScheme();
+        const currentRendered = currentStored ?? getSystemScheme();
+        const targetScheme: 'light' | 'dark' = currentRendered === 'dark' ? 'light' : 'dark';
+        const systemScheme = getSystemScheme();
+
+        if (targetScheme === systemScheme) {
+          try {
+            localStorage.removeItem('color-scheme');
+          } catch {}
+          applySchemeToMeta(null);
+        } else {
+          try {
+            localStorage.setItem('color-scheme', targetScheme);
+          } catch {}
+          applySchemeToMeta(targetScheme);
+        }
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'color-scheme') {
+          const next = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : null;
+          applySchemeToMeta(next);
+        }
+      });
+
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileNav = document.getElementById('mobile-nav');
+      mobileBtn?.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mobileNav?.classList.toggle('is-open', !expanded);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+<dialog id="lightbox-dialog" class="app-dialog lightbox-dialog" closedby="any" aria-labelledby="lightbox-caption">
+  <div class="lightbox-inner">
+    <div class="lightbox-bar">
+      <span id="lightbox-caption">图片预览</span>
+      <button type="button" class="dialog-close-btn" id="lightbox-close-btn" aria-label="关闭预览">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const lbDialog = document.getElementById('lightbox-dialog') as HTMLDialogElement | null;
+  const lbImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const lbCaption = document.getElementById('lightbox-caption');
+  const lbClose = document.getElementById('lightbox-close-btn');
+
+  document.querySelectorAll<HTMLImageElement>('.prose img[data-lightbox]').forEach((img) => {
+    img.addEventListener('click', () => {
+      if (!lbDialog || !lbImg) return;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || '文章配图';
+      if (lbCaption) {
+        lbCaption.textContent = img.alt && img.alt !== '文章配图' ? img.alt : '图片预览';
+      }
+      lbDialog.showModal();
+    });
+  });
+
+  lbClose?.addEventListener('click', () => lbDialog?.close());
+
+  if (lbDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+    lbDialog.addEventListener('click', (event) => {
+      if (event.target !== lbDialog) return;
+      const rect = lbDialog.getBoundingClientRect();
+      const isDialogContent =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width;
+      if (isDialogContent) return;
+      lbDialog.close();
+    });
+  }
+</script>

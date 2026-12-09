@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title="关于">
+  <section class="subpage-head">
+    <div class="container-narrow">
+      <h1 class="subpage-title">关于</h1>
+    </div>
+  </section>
+
+  <section class="page-sheet">
+    <div class="container-narrow">
+      <div class="about-card">
+        <div class="about-identity">
+          <img
+            src={SITE.avatar}
+            alt={SITE.author}
+            class="about-avatar"
+            width="72"
+            height="72"
+          />
+          <div>
+            <h2 class="about-name">{SITE.author}</h2>
+            <p class="about-tagline">{SITE.tagline}</p>
+          </div>
+        </div>
+
+        <div class="tag-row">
+          {SITE.focus.map((item) => (
+            <span class="tag-pill">{item}</span>
+          ))}
+        </div>
+
+        <div class="about-links">
+          <a
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pill-btn pill-btn-primary"
+          >
+            GitHub ↗
+          </a>
+          <a href="/rss.xml" class="pill-btn pill-btn-secondary">
+            RSS
+          </a>
+          <a href="/archives/" class="pill-btn pill-btn-secondary">
+            全部文章
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

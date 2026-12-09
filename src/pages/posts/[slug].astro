@@ -1,0 +1,214 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { formatDate, getPublishedPosts, getReadingStats } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const { minutes } = getReadingStats(post.body);
+
+const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3);
+const minDepth = tocHeadings.length > 0 ? Math.min(...tocHeadings.map((h) => h.depth)) : 1;
+const hasToc = tocHeadings.length > 1;
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} showProgress={true}>
+  <div class="article-shell">
+    <div class="container-wide">
+      <div class:list={['article-layout', { 'no-toc': !hasToc }]}>
+        <article class="article-main">
+          <header class="article-header">
+            <nav class="breadcrumb" aria-label="面包屑导航">
+              <a href="/">首页</a>
+              <span aria-hidden="true">/</span>
+              <a href={`/categories/${encodeURIComponent(post.data.category)}/`}>{post.data.category}</a>
+            </nav>
+
+            <h1 class="article-title">{post.data.title}</h1>
+
+            <div class="article-meta">
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{minutes} min</span>
+            </div>
+
+            {post.data.tags.length > 0 && (
+              <div class="tag-row">
+                {post.data.tags.map((tag) => (
+                  <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-pill">
+                    {tag}
+                  </a>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {hasToc && (
+            <details class="mobile-toc">
+              <summary>目录</summary>
+              <ul class="mobile-toc-list">
+                {tocHeadings.map((h) => {
+                  const level = Math.min(2, h.depth - minDepth);
+                  return (
+                    <li class:list={[level === 1 && 'toc-item-d2', level === 2 && 'toc-item-d3']}>
+                      <a class="toc-link" href={`#${h.slug}`}>
+                        {h.text}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          )}
+
+          <div class="prose">
+            <Content />
+          </div>
+
+          {(prevPost || nextPost) && (
+            <nav class="post-nav" aria-label="上下篇">
+              {prevPost ? (
+                <a href={`/posts/${prevPost.id}/`} class="post-nav-card">
+                  <span class="post-nav-label">← 上一篇</span>
+                  <span class="post-nav-title">{prevPost.data.title}</span>
+                </a>
+              ) : (
+                <div></div>
+              )}
+
+              {nextPost && (
+                <a href={`/posts/${nextPost.id}/`} class="post-nav-card is-next">
+                  <span class="post-nav-label">下一篇 →</span>
+                  <span class="post-nav-title">{nextPost.data.title}</span>
+                </a>
+              )}
+            </nav>
+          )}
+        </article>
+
+        {hasToc && (
+          <aside class="toc-aside" aria-label="文章目录">
+            <p class="toc-title">目录</p>
+            <nav class="toc-nav" aria-label="文章目录导航">
+              <ul class="toc-list">
+                {tocHeadings.map((h) => {
+                  const level = Math.min(2, h.depth - minDepth);
+                  return (
+                    <li class:list={[level === 1 && 'toc-item-d2', level === 2 && 'toc-item-d3']}>
+                      <a class="toc-link" href={`#${h.slug}`}>
+                        {h.text}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </aside>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <Lightbox />
+
+  <script>
+    if (!CSS.supports('animation-timeline', 'scroll()')) {
+      const progressEl = document.getElementById('reading-progress');
+      if (progressEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const updateProgress = () => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+          progressEl.style.transform = `scaleX(${ratio})`;
+        };
+        updateProgress();
+        window.addEventListener('scroll', updateProgress, { passive: true });
+      }
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const block = btn.closest('.code-block');
+        const codeText = block?.querySelector('pre')?.textContent ?? '';
+        const label = btn.querySelector('.code-copy-text');
+        if (!codeText) return;
+
+        try {
+          await navigator.clipboard.writeText(codeText);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = codeText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+
+        btn.classList.add('is-copied');
+        if (label) label.textContent = 'Copied';
+        window.setTimeout(() => {
+          btn.classList.remove('is-copied');
+          if (label) label.textContent = 'Copy';
+        }, 1500);
+      });
+    });
+
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-nav a[href^="#"]'));
+    if (tocLinks.length > 0) {
+      if (CSS.supports('scroll-target-group: auto')) {
+        const syncAriaCurrent = () => {
+          const currentLink = document.querySelector('.toc-nav a:target-current');
+          tocLinks.forEach((link) => {
+            link.setAttribute('aria-current', link === currentLink ? 'true' : 'false');
+          });
+        };
+        syncAriaCurrent();
+        document.addEventListener('scrollend', syncAriaCurrent);
+      } else {
+        const targets = tocLinks
+          .map((link) => {
+            const id = decodeURIComponent(link.getAttribute('href')?.slice(1) ?? '');
+            return document.getElementById(id);
+          })
+          .filter((el): el is HTMLElement => el !== null);
+
+        const setActiveId = (activeId: string) => {
+          tocLinks.forEach((link) => {
+            const hrefId = decodeURIComponent(link.getAttribute('href')?.slice(1) ?? '');
+            const isActive = hrefId === activeId;
+            link.classList.toggle('target-current', isActive);
+            link.setAttribute('aria-current', isActive ? 'true' : 'false');
+          });
+        };
+
+        if (targets.length > 0) {
+          setActiveId(targets[0].id);
+          const observer = new IntersectionObserver(
+            (entries) => {
+              const visible = entries.filter((e) => e.isIntersecting);
+              if (visible.length > 0) {
+                setActiveId(visible[0].target.id);
+              }
+            },
+            { rootMargin: '-12% 0px -72% 0px', threshold: 0 }
+          );
+          targets.forEach((el) => observer.observe(el));
+        }
+      }
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatShortDate, getPublishedPosts, groupPostsByYear } from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+const grouped = groupPostsByYear(posts);
+---
+
+<BaseLayout title="归档">
+  <section class="subpage-head">
+    <div class="container-narrow">
+      <h1 class="subpage-title">归档</h1>
+    </div>
+  </section>
+
+  <section class="page-sheet">
+    <div class="container-narrow">
+      {grouped.map(({ year, posts: yearPosts }) => (
+        <div class="surface-panel">
+          <h2 class="archive-year">{year}</h2>
+          <ul class="archive-list">
+            {yearPosts.map((post) => (
+              <li class="archive-row">
+                <a href={`/posts/${post.id}/`} class="archive-link">
+                  <span class="archive-link-left">
+                    <time class="archive-date" datetime={post.data.date.toISOString()}>
+                      {formatShortDate(post.data.date)}
+                    </time>
+                    <span class="archive-title">{post.data.title}</span>
+                  </span>
+                  <span class="chip-category">{post.data.category}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

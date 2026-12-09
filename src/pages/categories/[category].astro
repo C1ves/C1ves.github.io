@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostItem from '../../components/PostItem.astro';
+import { getCategoryCounts, getPublishedPosts } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const categories = getCategoryCounts(posts);
+  return categories.map(({ name }) => ({
+    params: { category: name },
+    props: {
+      categoryName: name,
+      posts: posts.filter((p) => p.data.category === name),
+    },
+  }));
+}
+
+const { categoryName, posts } = Astro.props;
+---
+
+<BaseLayout title={categoryName}>
+  <section class="subpage-head">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span aria-hidden="true">/</span>
+        <a href="/categories/">分类</a>
+      </nav>
+      <h1 class="subpage-title">{categoryName}</h1>
+    </div>
+  </section>
+
+  <section class="page-sheet">
+    <div class="container">
+      <div class="post-grid">
+        {posts.map((post) => <PostItem post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

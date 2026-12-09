@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPosts, getTagCounts } from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+const tags = getTagCounts(posts);
+---
+
+<BaseLayout title="标签">
+  <section class="subpage-head">
+    <div class="container-narrow">
+      <h1 class="subpage-title">标签</h1>
+    </div>
+  </section>
+
+  <section class="page-sheet">
+    <div class="container-narrow">
+      <div class="tag-cloud">
+        {tags.map((tag) => (
+          <a href={`/tags/${encodeURIComponent(tag.name)}/`} class="tag-cloud-item">
+            <span>{tag.name}</span>
+            <span class="tag-cloud-count">{tag.count}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
