@@ -1,7 +1,7 @@
 ---
 title: "TSCTF-2025 web出题日记&wp"
 date: 2025-10-14 15:09:42
-category: "CTF Web"
+category: "Web安全"
 tags: ["CTF", "Web", "Python", "SSTI", "原型链污染", "条件竞争"]
 description: "TSCTF-2025 三道 Web 赛题（EZ_Login、EZ_PY、争渡）的出题心得与官方 Writeup，涵盖验证码脚本爆破、XFF/JWT、Python 原型链污染结合 SSTI 及文件上传条件竞争提权。"
 ---
